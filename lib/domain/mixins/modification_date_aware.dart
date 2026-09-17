@@ -1,0 +1,15 @@
+/*
+ * Created / Edited by Marek Gajdoš (gajdosm.sk@gmail.com)
+ * Copyright (c) 2026 Marek Gajdoš & Lukáš Balážik
+ * All rights reserved.
+ *
+ * This source code is part of a school project.
+ * Redistribution, modification, or use outside the scope
+ * of this academic project is not permitted without
+ * explicit permission from the author(s).
+ */
+
+/// Pridáva atribútu dátumu modifikácie
+mixin ModificationDateAware {
+  DateTime? modificationDate;
+}
