@@ -17,7 +17,7 @@ void main() {
   runApp(const Handshake());
 }
 
-bool isRegistered = true; //NOTE: dočasná hodnota
+const isRegistered = true; //NOTE: dočasná hodnota
 
 class Handshake extends StatelessWidget {
   const Handshake({super.key});
@@ -29,6 +29,8 @@ class Handshake extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
       ),
       home: isRegistered ? HomeScreen() : RegisterScreen(),
+      //ColorPalettePreview(),
+      //isRegistered ? HomeScreen() : RegisterScreen(),
       debugShowCheckedModeBanner: false,
       //debugShowMaterialGrid: true,
     );

@@ -10,65 +10,44 @@
  */
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:handshake_client/domain/contact.dart';
+import 'package:handshake_client/screens/register_screen.dart';
+import 'package:handshake_client/services/contact_service.dart';
+import 'package:handshake_client/widgets/change_name_bottom_sheet.dart';
+import 'package:handshake_client/widgets/change_password_bottom_sheet.dart';
+import 'package:handshake_client/widgets/change_profile_picture_bottom_sheet.dart';
+import 'package:handshake_client/widgets/contact_tile.dart';
+import 'package:handshake_client/widgets/home_bottom_bar.dart';
+import 'package:handshake_client/widgets/language_bottom_sheet.dart';
+import 'package:handshake_client/widgets/leave_session_dialog.dart';
+import 'package:handshake_client/widgets/main_appbar.dart';
+import 'package:handshake_client/widgets/more_menu.dart';
+import 'package:handshake_client/widgets/notifications_bottom_sheet.dart';
+import 'package:handshake_client/widgets/profile_menu.dart';
+import 'package:handshake_client/widgets/search_appbar.dart';
+import 'package:handshake_client/widgets/theme_bottom_sheet.dart';
 
-/// Hlavná obrazovka aplikácie zobrazujúca zoznam kontaktov a vyhľadávanie.
-///
-/// Poskytuje používateľské rozhranie pre zobrazenie kontaktov,
-/// prepínanie režimu vyhľadávania v záhlaví (AppBar) a filtrovanie
-/// kontaktov podľa mena v reálnom čase.
 class HomeScreen extends StatefulWidget {
-  /// Vytvorí inštanciu obrazovky [HomeScreen].
   const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-/// Stavová trieda pre [HomeScreen], ktorá spravuje zoznam kontaktov a stav vyhľadávania.
 class _HomeScreenState extends State<HomeScreen> {
-  // NOTE: dočasný init kontaktov dokým nebudeme mať backend
-  /// Ukážkový kontakt 1.
-  Contact contact1 = Contact()..id = "id1"..name = "Dennis";
-  /// Ukážkový kontakt 2.
-  Contact contact2 = Contact()..id = "id2"..name = "Pavol";
-  /// Ukážkový kontakt 3.
-  Contact contact3 = Contact()..id = "id3"..name = "Adam";
-  /// Ukážkový kontakt 4.
-  Contact contact4 = Contact()..id = "id4"..name = "Lucia";
-  /// Ukážkový kontakt 5.
-  Contact contact5 = Contact()..id = "id5"..name = "Lukáš";
-  /// Ukážkový kontakt 6.
-  Contact contact6 = Contact()..id = "id6"..name = "Pavlína";
-  /// Ukážkový kontakt 7.
-  Contact contact7 = Contact()..id = "id7"..name = "Karolína";
-  /// Ukážkový kontakt 8.
-  Contact contact8 = Contact()..id = "id8"..name = "Laura";
 
-  /// Zoznam všetkých dostupných kontaktov.
-  late List<Contact> contacts = [
-    contact1,
-    contact2,
-    contact3,
-    contact4,
-    contact5,
-    contact6,
-    contact7,
-    contact8,
-  ];
+  final ContactService _contactService = ContactService();
+  late List<Contact> contacts;
 
-  /// Príznak určujúci, či je aktívny režim vyhľadávania v záhlaví.
-  bool _isSearching = false;
-
-  /// Ovládač pre textové pole vyhľadávania.
   final TextEditingController _searchController = TextEditingController();
-
-  /// Aktuálny vyhľadávací dotaz v malých písmenách pre filtrovanie bez ohľadu na veľkosť písmen.
+  bool _isSearching = false;
   String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
+    contacts = _contactService.getContacts();
     // Pridanie poslucháča na zmeny v textovom poli pre aktualizáciu vyhľadávacieho dotazu
     _searchController.addListener(() {
       setState(() {
@@ -84,10 +63,6 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  /// Vráti zoznam kontaktov vyfiltrovaný podľa zadaného vyhľadávacieho dotazu.
-  ///
-  /// Ak je dotaz prázdny, vracia všetky kontakty zo zoznamu [contacts].
-  /// Inak filtruje kontakty podľa zhody mena bez ohľadu na veľkosť písmen.
   List<Contact> get _filteredContacts {
     if (_searchQuery.isEmpty) return contacts;
     return contacts
@@ -95,180 +70,191 @@ class _HomeScreenState extends State<HomeScreen> {
       .toList();
   }
 
+  /// Spracovanie vybranej možnosti z profilového menu.
+  void _handleProfileMenuOption(ProfileMenuOption option) {
+    switch (option) {
+      case ProfileMenuOption.changeName:
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          builder: (context) => ChangeNameBottomSheet(
+            onConfirm: (newName, password) {
+              // TODO: Spracovať zmenu mena na serveri
+            },
+          ),
+        );
+        break;
+      case ProfileMenuOption.changePassword:
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          builder: (context) => ChangePasswordBottomSheet(
+            onConfirm: (oldPassword, newPassword) {
+              // TODO: Spracovať zmenu hesla na serveri
+            },
+          ),
+        );
+        break;
+      case ProfileMenuOption.changeProfilePicture:
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          builder: (context) => const ChangeProfilePictureBottomSheet(),
+        );
+        break;
+      case ProfileMenuOption.changeAccount:
+        // TODO: Spracovať prepnutie účtu
+        break;
+      case ProfileMenuOption.createNewAccount:
+        _handleCreateNewAccount();
+        break;
+    }
+  }
+
+  /// Zobrazí potvrdzovací dialóg pred opustením session a presmerovaním na registráciu.
+  Future<void> _handleCreateNewAccount() async {
+    final confirmed = await LeaveSessionDialog.show(context);
+    if (confirmed == true && mounted) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const RegisterScreen()),
+      );
+    }
+  }
+
+  /// Spracovanie vybranej možnosti z menu viac možností (tri bodky).
+  void _handleMoreMenuOption(MoreMenuOption option) {
+    switch (option) {
+      case MoreMenuOption.theme:
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          builder: (context) => ThemeBottomSheet(
+            onColorChanged: (color) {
+              // TODO: Prepojiť zmenu farebného motívu s aplikáciou
+            },
+            onDarkModeChanged: (isDark) {
+              // TODO: Prepojiť prepnutie tmavého režimu s aplikáciou
+            },
+          ),
+        );
+        break;
+      case MoreMenuOption.language:
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          builder: (context) => LanguageBottomSheet(
+            onLanguageChanged: (language) {
+              // TODO: Prepojiť zmenu jazyka po implementácii lokalizácie
+            },
+          ),
+        );
+        break;
+      case MoreMenuOption.notifications:
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          builder: (context) => const NotificationsBottomSheet(),
+        );
+        break;
+      case MoreMenuOption.serverStats:
+        // Zatiaľ nevykonáva žiadnu akciu
+        break;
+      case MoreMenuOption.help:
+        // Zatiaľ nevykonáva žiadnu akciu
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    debugPaintSizeEnabled = false;
     return Scaffold(
       // Horná lišta (AppBar) s podporou prepínania medzi štandardným zobrazením a vyhľadávaním
-      appBar: AppBar(
-        title: _isSearching
-          // Textové pole vyhľadávania pri aktívnom vyhľadávacom režime
-          ? TextField(
-            controller: _searchController,
-            autofocus: true,
-            style: const TextStyle(color: Colors.white, fontSize: 18),
-            cursorColor: Colors.white,
-            decoration: const InputDecoration(
-              hintText: 'Hľadať kontakty...',
-              hintStyle: TextStyle(color: Colors.white70),
-              border: InputBorder.none,
-            ),
-          )
-          // Štandardný titulok aplikácie
-          : Text(
-            'Handshake Messenger',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onPrimary,
-              fontWeight: FontWeight.bold,
-              fontSize: 20,
-            ),
+      appBar: _isSearching
+        ? SearchAppBar(
+          controller: _searchController,
+          onBack: () {
+            setState(() {
+              _isSearching = false;
+              _searchController.clear();
+            });
+          },
+        )
+        : MainAppBar(
+          leading: ProfileMenu(
+            onOptionSelected: _handleProfileMenuOption,
           ),
-        centerTitle: true,
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        leading: _isSearching
-          // Tlačidlo späť pre zatvorenie vyhľadávania a vyčistenie poľa
-          ? IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () {
-              setState(() {
-                _isSearching = false;
-                _searchController.clear();
-              });
-            },
-          )
-          // Ikona profilu pri štandardnom zobrazení
-          : IconButton(
-            icon: const Icon(Icons.account_circle, size: 40),
-            color: Colors.white70,
-            onPressed: () {
-              setState(() {
-              });
-            },
+          onSearchPressed: () {
+            setState(() {
+              _isSearching = true;
+            });
+          },
+          moreMenu: MoreMenu(
+            onOptionSelected: _handleMoreMenuOption,
           ),
-        actions: [
-          if (_isSearching)
-            // Tlačidlo na vymazanie aktuálneho textu vyhľadávania
-            IconButton(
-              icon: const Icon(Icons.clear, color: Colors.white),
-              onPressed: () => _searchController.clear(),
-            )
-          else
-            // Tlačidlo na aktiváciu režimu vyhľadávania
-            IconButton(
-              onPressed: () {
-                setState(() {
-                  _isSearching = true;
-                });
-              },
-              icon: const Icon(
-                Icons.search,
-                size: 30,
-                color: Colors.black,
-              ),
-            ),
-          // Tlačidlo pre ďalšie možnosti / kontextové menu
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(
-              Icons.more_vert,
-              size: 30,
-              color: Colors.black,
-            ),
-          ),
-        ],
-      ),
+        ),
 
       // Hlavné telo obrazovky so zoznamom kontaktov
       body: Column(
         //NOTE: crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Nadpis sekcie kontaktov
-          Padding(
-            padding: const EdgeInsets.all(8.0),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            color: Theme.of(context).colorScheme.primaryFixed,
             child: Text(
-              'Contacts',
+              'Kontakty',
               style: TextStyle(
-                color: Colors.black,
+                color: Theme.of(context).colorScheme.onPrimaryFixed,
                 fontSize: 24,
                 fontWeight: FontWeight.w600,
               ),
+              textAlign: TextAlign.center,
             ),
           ),
-          SizedBox(height: 15),
           // Zoznam kontaktov (dynamicky filtrovaný)
           Expanded(
             child: ListView.separated(
-              itemBuilder: (context, index) => Container(
-                height: 80,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.secondary,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    // Profilový avatar kontaktu
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: 10,
-                        right: 20,
-                      ),
-                      child: Icon(
-                        Icons.account_circle,
-                        size: 60,
-                        color: Colors.white70,
-                      ),
-                    ),
-                    // Detaily kontaktu (meno a posledná správa)
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _filteredContacts[index].name ?? '',
-                            style: TextStyle(
-                              color: Colors.white60,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            'latest message',
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 2,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              shrinkWrap: true,
-              separatorBuilder: (context, index) => SizedBox(height: 25),
               itemCount: _filteredContacts.length,
-              scrollDirection: Axis.vertical,
-              padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-              ),
+              separatorBuilder: (context, index) => const SizedBox(height: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemBuilder: (context, index) {
+                final contact = _filteredContacts[index];
+                return ContactTile(
+                  contact: contact,
+                  onTap: () {},
+                );
+              },
             ),
           ),
         ],
       ),
-
-      // Spodná navigačná lišta (placeholder)
-      bottomNavigationBar: BottomAppBar(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        child: Text(
-          'Placeholder space',
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.error,
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
-        ),
+      // Spodná navigačná lišta
+      bottomNavigationBar: HomeBottomBar(
+        onAddContact: () {},
+        onRemoveContact: () {},
       ),
 
-      backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+      backgroundColor: Theme.of(context).colorScheme.primaryFixed,
     );
   }
 }
