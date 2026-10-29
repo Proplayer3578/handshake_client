@@ -1,5 +1,5 @@
 /*
- * Created / Edited by Lukáš Balážik (balazik.junior@gmail.com)
+ * Created / Edited by Marek Gajdoš (gajdosm.sk@gmail.com)
  * Copyright (c) 2026 Marek Gajdoš & Lukáš Balážik
  * All rights reserved.
  *
@@ -12,6 +12,14 @@
 import 'package:flutter/material.dart';
 import 'package:handshake_client/screens/home_screen.dart';
 import 'package:handshake_client/screens/register_screen.dart';
+
+/*
+TODO PRE DAO VRSTVU:
+1. - vytvoriť DatabaseConnector (init, openDatabase?, runChangeSets) --> MAREK
+2. - vytvoriť AbstractDao --> MAREK
+3. - vytvoriť AbstractFindParams --> MAREK
+4. - vytvoriť ChangeSet --> LUKÁŠ
+*/
 
 void main() {
   runApp(const Handshake());

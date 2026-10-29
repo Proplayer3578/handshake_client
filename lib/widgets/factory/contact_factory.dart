@@ -1,5 +1,5 @@
 /*
- * Created / Edited by Lukáš Balážik (balazik.junior@gmail.com)
+ * Created / Edited by Marek Gajdoš (gajdosm.sk@gmail.com)
  * Copyright (c) 2026 Marek Gajdoš & Lukáš Balážik
  * All rights reserved.
  *
@@ -12,7 +12,7 @@
 import 'package:handshake_client/domain/contact.dart';
 
 /// Servisná trieda zabezpečujúca správu a získavanie kontaktov.
-class ContactService {
+class ContactFactory {
   /// Získa zoznam kontaktov (dočasné mock dáta, kým nie je dostupný backend).
   List<Contact> getContacts() {
     return [

@@ -1,5 +1,5 @@
 /*
- * Created / Edited by Lukáš Balážik (balazik.junior@gmail.com)
+ * Created / Edited by Marek Gajdoš (gajdosm.sk@gmail.com)
  * Copyright (c) 2026 Marek Gajdoš & Lukáš Balážik
  * All rights reserved.
  *
@@ -13,11 +13,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:handshake_client/domain/contact.dart';
 import 'package:handshake_client/screens/register_screen.dart';
-import 'package:handshake_client/services/contact_service.dart';
 import 'package:handshake_client/widgets/change_name_bottom_sheet.dart';
 import 'package:handshake_client/widgets/change_password_bottom_sheet.dart';
 import 'package:handshake_client/widgets/change_profile_picture_bottom_sheet.dart';
 import 'package:handshake_client/widgets/contact_tile.dart';
+import 'package:handshake_client/widgets/factory/contact_factory.dart';
 import 'package:handshake_client/widgets/home_bottom_bar.dart';
 import 'package:handshake_client/widgets/language_bottom_sheet.dart';
 import 'package:handshake_client/widgets/leave_session_dialog.dart';
@@ -37,7 +37,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
 
-  final ContactService _contactService = ContactService();
+  final ContactFactory _contactFactory = ContactFactory();
   late List<Contact> contacts;
 
   final TextEditingController _searchController = TextEditingController();
@@ -47,7 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    contacts = _contactService.getContacts();
+    contacts = _contactFactory.getContacts();
     // Pridanie poslucháča na zmeny v textovom poli pre aktualizáciu vyhľadávacieho dotazu
     _searchController.addListener(() {
       setState(() {
