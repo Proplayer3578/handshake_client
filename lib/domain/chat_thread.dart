@@ -14,13 +14,15 @@ import 'package:handshake_client/domain/mixins/creation_date_aware.dart';
 import 'package:handshake_client/domain/mixins/modification_date_aware.dart';
 
 /// Doménový objekt vlákna správ
-class ChatThread extends AbstractEntity<String>
+class ChatThread extends AbstractEntity<int>
     with CreationDateAware, ModificationDateAware {
   //NOTE: objekt pre správy spravíme potom keď sa budeme venovať databáze
   //NOTE: prípadne ak by si to potreboval pri tvorbe UI chatu tak to sprav alebo mi povedz
 
+  static const String CONTACT_ID = 'CONTACT_ID';
+
   /// IDENTIFIKÁTOR KONTAKTU
-  String? contactId;
+  int? contactId;
 
   @override
   ChatThread copy() {
@@ -30,5 +32,16 @@ class ChatThread extends AbstractEntity<String>
       ..creationDate = creationDate
       ..modificationDate = modificationDate
       ..contactId = contactId;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    final Map<String, dynamic> map = {
+      AbstractEntity.ID: id,
+      CreationDateAware.CREATION_DATE: creationDate,
+      ModificationDateAware.MODIFICATION_DATE: modificationDate,
+      CONTACT_ID: contactId,
+    };
+    return map;
   }
 }

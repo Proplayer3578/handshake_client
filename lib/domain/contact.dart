@@ -12,7 +12,11 @@
 import 'package:handshake_client/domain/abstract_entity.dart';
 
 /// Doménový objekt reprezentujúci Kontakt
-class Contact extends AbstractEntity<String> {
+class Contact extends AbstractEntity<int> {
+
+  /// STĹPEC MENA KONTAKTU
+  static const String NAME = 'NAME';
+
   /// MENO KONTANTU
   String? name;
 
@@ -22,5 +26,14 @@ class Contact extends AbstractEntity<String> {
     return copy
       ..id = id
       ..name = name;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    final Map<String, dynamic> map = {
+      AbstractEntity.ID: id,
+      NAME: name,
+    };
+    return map;
   }
 }

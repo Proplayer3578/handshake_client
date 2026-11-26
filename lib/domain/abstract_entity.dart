@@ -12,9 +12,17 @@
 /// Abstraktná predloha doménových objektov
 /// Obsahuje základ každého doménového objektu
 abstract class AbstractEntity<I> {
+  /// NÁZOV STĹPCA IDENTIFIKÁTORA ENTITY
+  static const String ID = 'ID';
+
+  String get columnId => ID;
+
   /// IDENTIFIKÁTOR ENTITY
   I? id;
 
   /// KOPIROVACIÍ KONŠTRUKTOR
   AbstractEntity<I> copy();
+
+  /// KONVERTUJE AKTUÁLNU INŠTANCIU NA REPREZENTÁCIU V PODOBE MAPY
+  Map<String, dynamic> toMap();
 }

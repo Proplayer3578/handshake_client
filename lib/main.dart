@@ -10,18 +10,33 @@
  */
 
 import 'package:flutter/material.dart';
+import 'package:handshake_client/database_connector.dart';
+import 'package:handshake_client/log.dart';
 import 'package:handshake_client/screens/home_screen.dart';
 import 'package:handshake_client/screens/register_screen.dart';
 
 /*
 TODO PRE DAO VRSTVU:
 1. - vytvoriť DatabaseConnector (init, openDatabase?, runChangeSets) --> MAREK
-2. - vytvoriť AbstractDao --> MAREK
-3. - vytvoriť AbstractFindParams --> MAREK
+NOTE:2. - vytvoriť AbstractDao --> MAREK
+NOTE: 3. - vytvoriť AbstractFindParams --> MAREK
 4. - vytvoriť ChangeSet --> LUKÁŠ
 */
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // inicializácia loggera
+  await Log().init();
+
+  // inicializácia databázy
+  await DatabaseConnector().init();
+  /*
+  TestEntityIdGenerator.run();
+  TestDaoLayer.runAll();
+*/
+  // spustenie UI apky
+  Log().logger.i("Starting UI...");
   runApp(const Handshake());
 }
 

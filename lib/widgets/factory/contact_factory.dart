@@ -16,14 +16,30 @@ class ContactFactory {
   /// Získa zoznam kontaktov (dočasné mock dáta, kým nie je dostupný backend).
   List<Contact> getContacts() {
     return [
-      Contact()..id = 'id1'..name = 'Dennis',
-      Contact()..id = 'id2'..name = 'Pavol',
-      Contact()..id = 'id3'..name = 'Adam',
-      Contact()..id = 'id4'..name = 'Lucia',
-      Contact()..id = 'id5'..name = 'Lukáš',
-      Contact()..id = 'id6'..name = 'Pavlína',
-      Contact()..id = 'id7'..name = 'Karolína',
-      Contact()..id = 'id8'..name = 'Laura',
+      Contact()
+        ..id = 1
+        ..name = 'Dennis',
+      Contact()
+        ..id = 2
+        ..name = 'Pavol',
+      Contact()
+        ..id = 3
+        ..name = 'Adam',
+      Contact()
+        ..id = 4
+        ..name = 'Lucia',
+      Contact()
+        ..id = 5
+        ..name = 'Lukáš',
+      Contact()
+        ..id = 6
+        ..name = 'Pavlína',
+      Contact()
+        ..id = 7
+        ..name = 'Karolína',
+      Contact()
+        ..id = 8
+        ..name = 'Laura',
     ];
   }
 }

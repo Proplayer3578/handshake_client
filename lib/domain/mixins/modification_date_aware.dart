@@ -11,5 +11,6 @@
 
 /// Pridáva atribútu dátumu modifikácie
 mixin ModificationDateAware {
+  static const String MODIFICATION_DATE = 'MODIFICATION_DATE';
   DateTime? modificationDate;
 }

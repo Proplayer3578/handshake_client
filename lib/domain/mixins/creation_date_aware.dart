@@ -11,5 +11,6 @@
 
 /// Pridáva atribútu dátumu vytvorenia
 mixin CreationDateAware {
+  static const String CREATION_DATE = 'CREATION_DATE';
   DateTime? creationDate;
 }
