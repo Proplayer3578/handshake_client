@@ -24,6 +24,7 @@ class ChatThreadFindParams extends AbstractFindParams<ChatThread> {
 
   @override
   void buildConditions(List<String> conditions) {
+    super.buildConditions(conditions);
     addCondition(conditions, ChatThread.CONTACT_ID, contactId);
   }
 }
