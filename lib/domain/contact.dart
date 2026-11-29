@@ -10,10 +10,12 @@
  */
 
 import 'package:handshake_client/domain/abstract_entity.dart';
+import 'package:handshake_client/domain/mixins/creation_date_aware.dart';
+import 'package:handshake_client/domain/mixins/modification_date_aware.dart';
 
 /// Doménový objekt reprezentujúci Kontakt
-class Contact extends AbstractEntity<int> {
-
+class Contact extends AbstractEntity<int>
+    with CreationDateAware, ModificationDateAware {
   /// STĹPEC MENA KONTAKTU
   static const String NAME = 'NAME';
 
@@ -25,7 +27,9 @@ class Contact extends AbstractEntity<int> {
     final Contact copy = Contact();
     return copy
       ..id = id
-      ..name = name;
+      ..name = name
+      ..creationDate = creationDate
+      ..modificationDate = modificationDate;
   }
 
   @override
@@ -33,6 +37,8 @@ class Contact extends AbstractEntity<int> {
     final Map<String, dynamic> map = {
       AbstractEntity.ID: id,
       NAME: name,
+      CreationDateAware.CREATION_DATE: creationDate,
+      ModificationDateAware.MODIFICATION_DATE: modificationDate,
     };
     return map;
   }

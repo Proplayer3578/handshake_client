@@ -12,6 +12,8 @@
 import 'package:handshake_client/dao/abstract_dao.dart';
 import 'package:handshake_client/domain/abstract_entity.dart';
 import 'package:handshake_client/domain/contact.dart';
+import 'package:handshake_client/domain/mixins/creation_date_aware.dart';
+import 'package:handshake_client/domain/mixins/modification_date_aware.dart';
 import 'package:handshake_client/dto/changeset.dart';
 
 /// Implementácia [AbstractDao] pre doménový objekt [Contact]
@@ -30,9 +32,34 @@ class ContactDao extends AbstractDao<Contact> {
         author: 'marek.gajdos',
         origin: ContactDao,
         statement:
-            'CREATE TABLE ${getTableName()} ('
+        'CREATE TABLE ${getTableName()} ('
             '${AbstractEntity.ID} TEXT PRIMARY KEY, '
             '${Contact.NAME} TEXT)',
+      ),
+      ChangeSet(
+          version: 3,
+          name: 'ChatThreadMergeToContact - Drop table CHAT_THREAD',
+          author: 'marek.gajdos',
+          origin: ContactDao,
+          statement: 'DROP TABLE IF EXISTS CHAT_THREAD'
+      ),
+      ChangeSet(
+          version: 4,
+          name: 'ChatThreadMergeToContact - Add columns CREATION_DATE to table CONTACT',
+          author: 'marek.gajdos',
+          origin: ContactDao,
+          statement:
+          'ALTER TABLE ${getTableName()} ADD COLUMN ${CreationDateAware
+              .CREATION_DATE} INTEGER;'
+      ),
+      ChangeSet(
+          version: 5,
+          name: 'ChatThreadMergeToContact - Add columns MODIFICATION_DATE to table CONTACT',
+          author: 'marek.gajdos',
+          origin: ContactDao,
+          statement:
+          'ALTER TABLE ${getTableName()} ADD COLUMN ${ModificationDateAware
+              .MODIFICATION_DATE} INTEGER;'
       ),
     ];
     return changeSets;

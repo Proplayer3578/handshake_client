@@ -9,7 +9,6 @@
  * explicit permission from the author(s).
  */
 
-import 'package:handshake_client/dao/chat_thread_dao.dart';
 import 'package:handshake_client/dao/contact_dao.dart';
 import 'package:handshake_client/dto/changeset.dart';
 import 'package:handshake_client/log.dart';
@@ -40,7 +39,7 @@ class DatabaseConnector {
   /// aká je posledná verzia databázového schéma. Pri implementácii novej zmeny
   /// v databáze je potrebné vložiť správnu verziu do nového [ChangeSet]u.
   /// Hodnota by mala sedieť s buildNumber v pubspec.yaml.
-  final int _currentVersion = 2;
+  final int _currentVersion = 5;
 
   // SINGLETON VZOR
   static final DatabaseConnector _singleton = DatabaseConnector._internal();
@@ -72,7 +71,6 @@ class DatabaseConnector {
     _log.i('Initializing database...');
     //NOTE: získanie changeSetov cez: changeSets.addAll(SomeDao.getChangeSets());
 
-    _changeSets.addAll(ChatThreadDao().getChangeSets());
     _changeSets.addAll(ContactDao().getChangeSets());
 
     _changeSets.sort((a, b) => a.version.compareTo(b.version));
